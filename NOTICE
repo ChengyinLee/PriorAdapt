@@ -1,0 +1,11 @@
+PriorAdapt
+Copyright 2026 The PriorAdapt authors (Henry Ford Health, Wayne State University,
+Michigan State University).
+
+This product extends nnU-Net v2 (https://github.com/MIC-DKFZ/nnUNet),
+Copyright 2019 Division of Medical Image Computing, German Cancer Research Center (DKFZ),
+licensed under the Apache License, Version 2.0.
+
+baselines/difference_weighting_block.py reproduces the Difference Weighting block of
+Rokuss et al. (https://github.com/MIC-DKFZ/Longitudinal-Difference-Weighting),
+licensed under the Apache License, Version 2.0.

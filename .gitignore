@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+# data, predictions and weights are never committed
+nnunet_data/
+*.nii
+*.nii.gz
+*.npz
+*.npy
+*.pth
+*.pt
+results/efficiency.*

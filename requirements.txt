@@ -1,0 +1,15 @@
+# Environment used for the paper's experiments.
+# Python 3.10; NVIDIA GPU with CUDA 12.4.
+#
+# nnU-Net v2 is the backbone this code extends; install it from source
+# (https://github.com/MIC-DKFZ/nnUNet) and copy the packages in this
+# repository into nnunetv2/training/nnUNetTrainer/variants/ (see README).
+
+torch==2.6.0
+nnunetv2
+numpy>=2.1.2
+scipy>=1.15.3
+nibabel>=5.3.2
+
+# optional, for evaluation/measure_efficiency.py (falls back to a hook-based counter)
+fvcore
