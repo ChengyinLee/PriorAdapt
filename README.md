@@ -221,5 +221,5 @@ the Difference Weighting block is reproduced from its Apache-2.0 upstream reposi
 
 ## Contact
 
-Chengyin Li (cli6@hfhs.org) and Kundan S. Thind (kthind1@hfhs.org), Department of Radiation
+Chengyin Li (cli6@hfhs.org), Department of Radiation
 Oncology, Henry Ford Health.
