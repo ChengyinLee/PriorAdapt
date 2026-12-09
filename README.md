@@ -15,12 +15,31 @@ Chengyin Li<sup>1*</sup> · Qisheng He<sup>1</sup> · Doris N. Rusu<sup>1</sup> 
 [![PyTorch 2.6](https://img.shields.io/badge/PyTorch-2.6-2C8ECD)](requirements.txt)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-6E6E6E)](LICENSE)
 
+
+[At a glance](#at-a-glance) · [Design space](#the-design-space) · [Results](#results) · [Which design to use](#which-design-to-use) · [Getting started](#getting-started) · [Citation](#citation)
+
 </div>
 
+<p align="center"><b>A patient-specific prior helps a segmentation network when it is right, and hurts when it is wrong.</b><br>
+PriorAdapt maps the design choices that decide which of the two you get.</p>
+
 <p align="center">
-  <img src="assets/figure1_prioradapt_family.png" width="100%" alt="The three PriorAdapt members: CC, BDE and DRG">
+  <img src="assets/motivation.png" width="100%" alt="One patient and all 23 held-out HNTS patients: input concatenation with a clean, a shifted and an absent prior, against an image-only network">
 </p>
-<p align="center"><sub><b>The three PriorAdapt members</b> (paper Figure 1). Image pathway in blue, prior pathway in orange, gating in green.</sub></p>
+<p align="center"><sub><b>Why prior reliability matters.</b> (a) One held-out HNTS patient. With a clean prior, input concatenation (CC) finds the primary tumour that the image-only network misses (Dice 0.46 vs 0.00). With a shifted prior it loses most of the lymph nodes that the image-only network finds (0.34 vs 0.81), and with an absent prior it predicts nothing. (b) All 23 held-out HNTS patients: mean Dice 0.648 with a clean prior, 0.302 shifted and 0.152 absent, against an image-only floor of 0.376. Scan from the public HNTS-MRG 2024 set (CC BY-NC 4.0).</sub></p>
+
+## At a glance
+
+<table>
+<tr>
+<td align="center" width="33%" valign="top"><h3>11 / 15</h3>corrupted-prior tests in which simple input concatenation (<b>CC</b>) falls below an image-only network<br><sub>4 of them by more than one patient-level standard error</sub></td>
+<td align="center" width="33%" valign="top"><h3>0 / 15</h3>meaningful drops below that floor for the two presence-aware designs, <b>BDE</b> and <b>DRG</b></td>
+<td align="center" width="33%" valign="top"><h3>3 × 3 × 5</h3>designs × radiotherapy benchmarks × prior corruptions, all trained under one matched budget</td>
+</tr>
+</table>
+
+> [!IMPORTANT]
+> Clean-prior accuracy alone picks the wrong design. Choose the mechanism by how the prior fails, and report degraded-prior reliability next to clean-prior accuracy.
 
 ## TL;DR
 
@@ -36,14 +55,24 @@ segmentation network should use such a prior.
 - **Safety floor.** Every member is compared with a separately trained image-only nnU-Net under the
   clean prior and five inference-time prior corruptions on three adaptive-radiotherapy benchmarks.
 - **Finding.** CC has the best clean-prior Dice but falls below the image-only floor in **11 of 15**
-  corrupted cells; the presence-aware BDE and DRG show **no meaningful floor violation**. Pick the
-  mechanism by how the prior fails, and report degraded-prior reliability, not clean-prior accuracy
-  alone.
+  corrupted cells; the presence-aware BDE and DRG show **no meaningful floor violation**.
 
-## News
+## The design space
 
-- **Dec 2026**: code released, covering every trainer, baseline, corruption and statistic in the paper.
-- **2026**: PriorAdapt accepted at AAAI-27.
+<p align="center">
+  <img src="assets/figure1_prioradapt_family.png" width="100%" alt="The three PriorAdapt members: CC, BDE and DRG">
+</p>
+<p align="center"><sub><b>The three PriorAdapt members</b> (paper Figure 1). Image pathway in blue, prior pathway in orange, gating in green.</sub></p>
+
+<div align="center">
+
+| Member | A · Where the prior enters | B · How it is gated | C · Fallback when the prior fails |
+|:--|:--|:--|:--|
+| 🔴 **CC**, input concatenation | input channels | none | none |
+| 🔵 **BDE**, bottleneck dual encoder | bottleneck | none | presence switch |
+| 🟢 **DRG**, dense reliability-gated | multiple decoder resolutions | dense per-voxel gates | safe initialization and an absence gate |
+
+</div>
 
 ## Results
 
@@ -70,11 +99,18 @@ image-only reference: any drop, and drops larger than one patient-level standard
 
 ### Which design to use
 
-| How the prior fails | Mechanism | Evidence in the paper |
+| If the prior is… | Use | Evidence in the paper |
 |:--|:--|:--|
-| Clean and informative | Input concatenation (**CC**) | Best clean-prior Dice on all three datasets |
-| May be absent | Presence switch (**BDE**), the low-cost default | No meaningful floor violation; a presence channel on CC lifts GBM MCD to 0.707 (Table 3) |
-| Present but locally wrong | Dense per-voxel gating (**DRG**) | Leads HNTS MCD (0.504 vs 0.382 for CC, *p* = 1.3 × 10<sup>−5</sup>); DRG vs BDE is not significant (*p* ≥ 0.15) |
+| clean and informative | 🔴 **CC**: input concatenation | Best clean-prior Dice on all three datasets |
+| possibly absent | 🔵 **BDE**: a presence switch, the low-cost default | No meaningful floor violation; a presence channel on CC lifts GBM MCD to 0.707 (Table 3) |
+| present but locally wrong | 🟢 **DRG**: dense per-voxel gating | Leads HNTS MCD (0.504 vs 0.382 for CC, *p* = 1.3 × 10<sup>−5</sup>); DRG vs BDE is not significant (*p* ≥ 0.15) |
+
+<sub>Colours follow paper Figure 3.</sub>
+
+## News
+
+- **Dec 2026**: code released, covering every trainer, baseline, corruption and statistic in the paper.
+- **2026**: PriorAdapt accepted at AAAI-27.
 
 ## Getting started
 
@@ -189,8 +225,8 @@ results/
 
 The Pancreas and GBM cohorts are institutional data used under IRB approval and cannot be shared.
 HNTS is the public HNTS-MRG 2024 challenge training set (Wahid et al., 2025), available from the
-challenge organisers under its CC BY-NC 4.0 licence. No imaging data or trained weights are
-included in this repository.
+challenge organisers under its CC BY-NC 4.0 licence. No datasets or trained weights are included in
+this repository; the figure at the top shows slices of one public HNTS case.
 
 ## Citation
 
