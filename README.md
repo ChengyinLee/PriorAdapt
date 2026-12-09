@@ -4,24 +4,30 @@
 
 ### A Design Space for Reliability-Aware Prior Conditioning in Medical Image Segmentation
 
-**AAAI 2027** · Montréal, Canada
+**AAAI 2027 · Main Technical Track** · Montréal, Canada
+
+<sub>One of 5,545 papers accepted from 42,024 submissions to the Main Technical Track (13.2%)</sub>
 
 Chengyin Li<sup>1*</sup> · Qisheng He<sup>1</sup> · Doris N. Rusu<sup>1</sup> · Rafi Ibn Sultan<sup>2</sup> · Anna Lavrova<sup>1</sup> · Anthony Doemer<sup>1</sup> · Eric A. Mellon<sup>1,3,4</sup> · Dongxiao Zhu<sup>2,5</sup> · Kundan S. Thind<sup>1*</sup>
 
 <sup>1</sup>Department of Radiation Oncology, Henry Ford Health · <sup>2</sup>Department of Computer Science and <sup>5</sup>Institute for AI and Data Science, Wayne State University · <sup>3</sup>Henry Ford Health + Michigan State University Health Sciences · <sup>4</sup>Department of Radiology, Michigan State University · <sup>*</sup>Corresponding authors
 
-[![AAAI 2027](https://img.shields.io/badge/AAAI-2027-2265B0)](#citation)
+[![AAAI 2027 Main Technical Track](https://img.shields.io/badge/AAAI%202027-Main%20Technical%20Track-2265B0)](#citation)
+[![Acceptance rate 13.2%](https://img.shields.io/badge/acceptance%20rate-13.2%25-C8261D)](#news)
 [![nnU-Net v2](https://img.shields.io/badge/built%20on-nnU--Net%20v2-211F5E)](https://github.com/MIC-DKFZ/nnUNet)
 [![PyTorch 2.6](https://img.shields.io/badge/PyTorch-2.6-2C8ECD)](requirements.txt)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-6E6E6E)](LICENSE)
 
 
-[At a glance](#at-a-glance) · [Design space](#the-design-space) · [Results](#results) · [Which design to use](#which-design-to-use) · [Getting started](#getting-started) · [Citation](#citation)
+[At a glance](#at-a-glance) · [What is new](#what-is-new) · [Design space](#the-design-space) · [Results](#results) · [Which design to use](#which-design-to-use) · [Getting started](#getting-started) · [Citation](#citation)
 
 </div>
 
-<p align="center"><b>A patient-specific prior helps a segmentation network when it is right, and hurts when it is wrong.</b><br>
-PriorAdapt maps the design choices that decide which of the two you get.</p>
+<h3 align="center">A new problem: segmentation with a prior you cannot always trust</h3>
+
+<p align="center">A patient-specific prior helps a segmentation network when it is right, and hurts when it is wrong.<br>
+PriorAdapt formulates this as a <b>reliability-shift problem</b>, sets the <b>safety floor</b> that every prior-conditioned network should meet,<br>
+and maps the design choices that decide whether it does.</p>
 
 <p align="center">
   <img src="assets/motivation.png" width="100%" alt="One patient and all 23 held-out HNTS patients: input concatenation with a clean, a shifted and an absent prior, against an image-only network">
@@ -41,21 +47,32 @@ PriorAdapt maps the design choices that decide which of the two you get.</p>
 > [!IMPORTANT]
 > Clean-prior accuracy alone picks the wrong design. Choose the mechanism by how the prior fails, and report degraded-prior reliability next to clean-prior accuracy.
 
-## TL;DR
+## What is new
 
 In adaptive radiotherapy, each new scan often comes with a patient-specific **mask prior**: a
 previous fraction's contour, a planning contour or a registered pre-treatment mask. Its reliability
-changes from case to case: accurate, stale, misregistered or absent. PriorAdapt asks how a
-segmentation network should use such a prior.
+is not fixed. The same input channel may hold an accurate contour, a stale one, a misregistered one,
+or nothing useful. Standard segmenters ignore the prior, prompted models assume a deliberate prompt,
+longitudinal methods assume reliable matched time points, and missing-modality fusion reacts to
+whether an input is present, not to how reliable it is. None of them directly addresses an optional
+prior whose reliability changes at deployment.
 
-- **Design space.** Prior conditioning is organized along three axes (where the prior enters, how
-  its contribution is gated, and how the prior pathway falls back when the prior is absent), with
-  three members built on nnU-Net v2: input concatenation (**CC**), a bottleneck dual encoder with a
-  presence switch (**BDE**), and dense reliability-gated decoder fusion (**DRG**).
-- **Safety floor.** Every member is compared with a separately trained image-only nnU-Net under the
-  clean prior and five inference-time prior corruptions on three adaptive-radiotherapy benchmarks.
-- **Finding.** CC has the best clean-prior Dice but falls below the image-only floor in **11 of 15**
-  corrupted cells; the presence-aware BDE and DRG show **no meaningful floor violation**.
+1. **A problem formulation.** PriorAdapt formulates optional mask-prior conditioning as a
+   **reliability-shift problem**, and shows that it hides a failure that clean-prior evaluation does
+   not reveal.
+2. **A requirement to test against: the safety floor.** Prior conditioning should help when the
+   prior is informative, and should not meaningfully underperform a separately trained image-only
+   network when it is not.
+3. **A design space.** Prior conditioning is organized along three axes (where the prior enters, how
+   its contribution is gated, and how the prior pathway falls back when the prior fails), with three
+   members built on nnU-Net v2: input concatenation (**CC**), a bottleneck dual encoder with a
+   presence switch (**BDE**), and dense reliability-gated decoder fusion (**DRG**).
+4. **A matched benchmark and a design rule.** All members, four adapted prior-conditioning baselines
+   and an image-only reference are trained under one budget and tested under the clean prior and
+   five prior corruptions on three adaptive-radiotherapy benchmarks. CC has the best clean-prior
+   Dice but falls below the image-only floor in **11 of 15** corrupted cells; the presence-aware BDE
+   and DRG show **no meaningful floor violation**. The right mechanism follows from how the prior
+   fails.
 
 ## The design space
 
@@ -110,7 +127,7 @@ image-only reference: any drop, and drops larger than one patient-level standard
 ## News
 
 - **Dec 2026**: code released, covering every trainer, baseline, corruption and statistic in the paper.
-- **2026**: PriorAdapt accepted at AAAI-27.
+- **2026**: PriorAdapt accepted to the **AAAI-27 Main Technical Track**, one of 5,545 papers accepted from 42,024 submissions (13.2%).
 
 ## Getting started
 
